@@ -39,8 +39,8 @@ moves_left bars new i j end x y next inside found-x found-y shorter is order a b
         ap (λ it. get_or it k 0) is
         ∙ get_or-set-ne (set bars j y) i k x 0 (λ same. not-i (sym same))
         ∙ get_or-set-ne bars j k y 0 (λ same. not-j (sym same)) in
-    elim same_or_not b i [
-      | inl b-is ↦ elim same_or_not a j [
+    elim (same_or_not b i) [
+      | inl b-is ↦ elim (same_or_not a j) [
         | inl a-is ↦ grind_qf only (a-is, b-is, x-now, y-now, shorter)
         | inr a-not ↦
             let a-not-i : a ≢ i = λ same. omega in
@@ -51,12 +51,12 @@ moves_left bars new i j end x y next inside found-x found-y shorter is order a b
       ]
       | inr b-not ↦
           let b-now = others b b-not elsewhere in
-          elim same_or_not a j [
+          elim (same_or_not a j) [
             | inl a-is ↦
                 let i-first : i < b = omega in
                 let known = order i b i-first within b-not in
                 grind_qf only (a-is, y-now, y-was, b-now, known)
-            | inr a-not ↦ elim same_or_not a i [
+            | inr a-not ↦ elim (same_or_not a i) [
               | inl a-is ↦
                   let j-first : j < b = omega in
                   let known = order j b j-first within b-not in
@@ -72,11 +72,11 @@ moves_left bars new i j end x y next inside found-x found-y shorter is order a b
 pub settles : (bars : List ℕ) (i end : ℕ)
     → (i ≤ 0) ⊎ (get_or bars (i - 1) 0 ≤ get_or bars i 0)
     → SortedBesides bars end i → SortedBefore bars end
-settles bars i end stops order a b before within = elim same_or_not b i [
+settles bars i end stops order a b before within = elim (same_or_not b i) [
   | inr b-not ↦ order a b before within b-not
   | inl b-is ↦ elim stops [
     | inl first ↦ absurd omega
-    | inr fine ↦ elim same_or_not a (i - 1) [
+    | inr fine ↦ elim (same_or_not a (i - 1)) [
       | inl a-is ↦ grind_qf only (a-is, b-is, fine)
       | inr a-not ↦
           let a-first : a < i - 1 = omega in

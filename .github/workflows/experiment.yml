@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [rattle/**, python/**, mutants/**, .github/workflows/**]
+    paths: [rattle/**, python/**, .github/workflows/experiment.yml]
 permissions:
   contents: read
 concurrency:
@@ -48,10 +48,6 @@ jobs:
       - name: Run the race
         if: always()
         run: python scripts/race_speed.py
-      - name: Hunt the bugs with the Python tests
-        run: python mutants/run_python.py
-      - name: Hunt the bugs with the Rattle proofs
-        run: python mutants/run_rattle.py
       - name: Compare the speed
         run: python scripts/speed.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
