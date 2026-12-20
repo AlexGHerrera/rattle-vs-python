@@ -27,28 +27,29 @@ button{min-height:52px;padding:0 30px;border:0;border-radius:12px;background:var
 button:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
 button:disabled{opacity:.45;cursor:default}
 .quiet{background:none;color:var(--paper);box-shadow:inset 0 0 0 2px var(--paper)}
-.verdict{min-height:5.4em;padding:14px var(--gutter) 18px;font-size:clamp(19px,2.2vw,26px);font-weight:800;line-height:1.25;text-wrap:balance}
-.verdict button{display:block;margin-top:12px;font-size:17px;min-height:46px}
+.extra:not(:empty){padding:12px var(--gutter)}
+.extra button{width:100%;font-size:17px;min-height:48px}
+.top{min-height:calc(2.1 * clamp(28px,4.4vw,54px) + 5.6em)}
 .note{padding:40px var(--gutter) 64px;color:var(--muted);display:grid;gap:14px}
 .note p{margin:0;max-width:68ch}
-@media(min-width:900px){.verdict{min-height:4em}.verdict button{display:inline-block;margin:0 0 0 18px}}
+@media(min-width:900px){.extra button{width:auto}.top{min-height:0}}
 </style>
 </head>
 <body>
 <main>
 <article class="race" data-kind="same" data-once="python" data-again="rattle">
-<div class="top"><h1>Dos lenguajes ordenan colores</h1><p>Los dos tienen el mismo tiempo y usan el mismo método.</p></div>
+<div class="top" role="status"><h1>Dos lenguajes ordenan colores</h1><p>Los dos tienen el mismo tiempo y usan el mismo método.</p></div>
 <div class="lane"><canvas role="img" aria-label="Calle de Python"></canvas><div class="name">Python</div><div class="count"></div></div>
 <div class="bar"><div class="clock">0,0 s</div><button type="button">Salida</button></div>
 <div class="lane"><canvas role="img" aria-label="Calle de Rattle"></canvas><div class="name">Rattle</div><div class="count"></div></div>
-<div class="verdict" role="status"></div>
+<div class="extra"></div>
 </article>
 <article class="race" data-kind="builtin" data-once="rattle" data-again="python">
-<div class="top"><h2>La revancha: Python saca su as</h2><p>Ahora Python usa la función de ordenar que trae de serie, escrita en C.</p></div>
+<div class="top" role="status"><h2>La revancha: Python saca su as</h2><p>Ahora Python usa la función de ordenar que trae de serie, escrita en C.</p></div>
 <div class="lane"><canvas role="img" aria-label="Calle de Rattle"></canvas><div class="name">Rattle</div><div class="count"></div></div>
 <div class="bar"><div class="clock">0,0 s</div><button type="button">Revancha</button></div>
 <div class="lane"><canvas role="img" aria-label="Calle de Python"></canvas><div class="name">Python</div><div class="count"></div></div>
-<div class="verdict" role="status"></div>
+<div class="extra"></div>
 </article>
 <div class="note">
 <p>Esto no es un vídeo. Al pulsar, un servidor ejecuta los dos programas con barras nuevas, por turnos, y la página dibuja lo que va contando cada uno. El reloj suma solo el tiempo que pasan ordenando.</p>
@@ -95,7 +96,9 @@ function drawOne(canvas, heights) {
 function drawWall(canvas, count) {
   const {pen, width, height, scale} = fit(canvas);
   pen.clearRect(0, 0, width, height);
-  const top = 56 * scale, gap = (count > 60 ? 3 : 6) * scale, room = height - top;
+  // Below the name, which grows with the window.
+  const label = canvas.parentElement.querySelector(".name");
+  const top = (label.offsetTop + label.offsetHeight + 8) * scale, gap = (count > 400 ? 1 : count > 60 ? 3 : 6) * scale, room = height - top;
   let columns = 1;
   // Each rainbow is about twice as wide as it is tall.
   while (Math.ceil(count / columns) * (width / columns) * .5 > room && columns < count) columns++;
@@ -104,7 +107,8 @@ function drawWall(canvas, count) {
   tile.width = Math.max(1, Math.round(wide - gap));
   tile.height = Math.max(1, Math.round(tall - gap));
   const shown = Math.min(COLUMNS, Math.max(12, Math.floor(tile.width / 2)));
-  bars(tile.getContext("2d"), Array.from({length: shown}, (_, i) => i / (shown - 1) * 1000), 0, 0, tile.width, tile.height);
+  const small = tile.getContext("2d");
+  bars(small, Array.from({length: shown}, (_, i) => i / (shown - 1) * 1000), 0, 0, tile.width, tile.height);
   for (let i = 0; i < count; i++) {
     pen.drawImage(tile, Math.round(i % columns * wide + gap / 2), Math.round(top + Math.floor(i / columns) * tall + gap / 2));
   }
@@ -129,7 +133,9 @@ function frameOf(words) {
 for (const race of document.querySelectorAll(".race")) {
   const {kind, once, again} = race.dataset;
   const [onceLane, againLane] = race.querySelectorAll("canvas"), [onceCount, againCount] = race.querySelectorAll(".count");
-  const go = race.querySelector("button"), clock = race.querySelector(".clock"), verdict = race.querySelector(".verdict");
+  const go = race.querySelector("button"), clock = race.querySelector(".clock"), title = race.querySelector("h1,h2"), under = race.querySelector(".top p"), extra = race.querySelector(".extra");
+  const opening = [title.textContent, under.textContent];
+  const say = (one, two) => { title.textContent = one; under.textContent = two; };
   const start = confetti();
   let state = {heights: start, laps: 0}, slow = null, queued = false;
 
@@ -144,7 +150,8 @@ for (const race of document.querySelectorAll(".race")) {
   async function run() {
     go.disabled = true;
     slow = null;
-    verdict.textContent = "";
+    say(...opening);
+    extra.textContent = "";
     onceCount.textContent = "";
     againCount.textContent = "";
     state = {heights: start, laps: 0};
@@ -164,11 +171,12 @@ for (const race of document.querySelectorAll(".race")) {
       }
       if (!finished) throw new Error("the race stopped");
       onceCount.textContent = times(1);
-      verdict.textContent = `${names[once]} ha ordenado sus barras una vez. En el mismo tiempo, ${names[again]} lo ha hecho ${times(state.laps)}.`;
+      say(`${names[once]} ha acabado una vez. ${names[again]}, ${whole.format(state.laps)}.`,
+        kind === "same" ? "En el mismo tiempo y con el mismo método." : "En el mismo tiempo. Elegir bien el método pesa más que el lenguaje.");
       if (kind === "same") offerSlow();
     } catch (error) {
       console.error(error);
-      verdict.textContent = "La carrera se ha cortado, así que no cuenta. Vuelve a pulsar el botón.";
+      say("La carrera se ha cortado", "Esta no cuenta. Vuelve a pulsar el botón.");
     }
     go.disabled = false;
     go.textContent = "Otra carrera";
@@ -180,7 +188,7 @@ for (const race of document.querySelectorAll(".race")) {
     button.className = "quiet";
     button.textContent = "Ver a Rattle a cámara lenta";
     button.onclick = () => playSlowly(button);
-    verdict.append(button);
+    extra.append(button);
   }
 
   /** One sort by Rattle, run now, and shown in six seconds. */
@@ -206,11 +214,12 @@ for (const race of document.querySelectorAll(".race")) {
           at < total ? requestAnimationFrame(next) : done();
         })(from);
       });
-      verdict.textContent = `Rattle ha tardado ${spell(total)}. Lo has visto ${whole.format(Math.round(6e6 / total))} veces más despacio.`;
-      if (still.matches) verdict.textContent = `Rattle ha tardado ${spell(total)}.`;
+      say(`Rattle ha tardado ${spell(total)}`, still.matches ? "Eso le ha costado ordenar sus barras una vez."
+        : `Lo has visto ${whole.format(Math.round(6e6 / total))} veces más despacio.`);
+      button.disabled = false;
     } catch (error) {
       console.error(error);
-      verdict.textContent = "No se ha podido repetir la carrera. Vuelve a pulsar «Otra carrera».";
+      say("No se ha podido ver a cámara lenta", "Vuelve a pulsar «Otra carrera».");
     }
     go.disabled = false;
   }
