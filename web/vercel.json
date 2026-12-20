@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/race.py": { "maxDuration": 30, "includeFiles": "programs/**" }
+  }
+}

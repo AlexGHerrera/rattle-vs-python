@@ -1,5 +1,9 @@
-//! `race BARS SEED FRAMES`: sort random bars, and print a frame each time that a share of them is in order.
-//! A frame is the time spent sorting so far in microseconds, the bars in order, and a sample of the bars' heights.
+//! The same program as `python/race.py`, but its laps use the same sort as its steps.
+//!
+//! - `race step BARS SEED FRAMES` sorts once. Each line of input buys about one part in FRAMES of the work, and gets a
+//!   frame back: the microseconds spent sorting, the bars in order, and a sample of the bars' heights.
+//! - `race laps BARS SEED` sorts new bars again and again. Each line of input is the microseconds that it may have spent
+//!   so far, and gets back how many sorts fit in them.
 
 #![dialect(Rust)]
 
@@ -9,34 +13,84 @@ use std::time::Instant;
 
 const COLUMNS: usize = 120;
 
-fn show(bars: &[u32], done: usize, micros: u128) {
-    let columns = if bars.len() < COLUMNS { bars.len() } else { COLUMNS };
-    let mut line = format!("{micros} {done}");
-    for column in 0..columns {
-        let height = bars[column * bars.len() / columns];
-        line.push_str(&format!(" {height}"));
+fn random_bars(count: usize, state: &mut u64) -> Vec<u32> {
+    let mut bars = Vec::new();
+    for _ in 0..count {
+        *state = (*state * 1103515245 + 12345) % 2147483648;
+        bars.push((*state / 65536 % 1000) as u32);
     }
+    bars
+}
+
+fn say(line: &str) {
     println!("{line}");
     std::io::stdout().flush().unwrap();
 }
 
-fn main() {
-    let mut arguments = std::env::args().skip(1).map(|it| it.parse::<u64>().unwrap());
-    let count = arguments.next().unwrap() as usize;
-    let mut state = arguments.next().unwrap() % 2147483648;
-    let frames = arguments.next().unwrap() as usize;
-    let mut bars = Vec::new();
-    for _ in 0..count {
-        state = (state * 1103515245 + 12345) % 2147483648;
-        bars.push((state / 65536 % 1000) as u32);
+/// The next line of input, or none at its end.
+fn hear() -> Option<String> {
+    let mut line = String::new();
+    if std::io::stdin().read_line(&mut line).unwrap() == 0 {
+        return None;
     }
+    Some(line)
+}
+
+fn show(bars: &[u32], done: usize, nanos: u128) {
+    let columns = if bars.len() < COLUMNS { bars.len() } else { COLUMNS };
+    let mut line = format!("{} {done}", nanos / 1000);
+    for column in 0..columns {
+        let height = bars[column * bars.len() / columns];
+        line.push_str(&format!(" {height}"));
+    }
+    say(&line);
+}
+
+fn step(count: usize, mut state: u64, frames: usize) {
+    let mut bars = random_bars(count, &mut state);
     show(&bars, 0, 0);
-    let mut micros = 0;
-    for frame in 0..frames {
-        let (start, end) = (count * frame / frames, count * (frame + 1) / frames);
+    let mut nanos = 0;
+    let mut start = 0;
+    for frame in 1..frames + 1 {
+        // The work grows with the square of the bars in order.
+        let mut end = start;
+        while end < count && end * end * frames < count * count * frame {
+            end += 1;
+        }
+        if hear().is_none() {
+            return;
+        }
         let clock = Instant::now();
         sort_some(&mut bars, start, end);
-        micros += clock.elapsed().as_micros();
-        show(&bars, end, micros);
+        nanos += clock.elapsed().as_nanos();
+        show(&bars, end, nanos);
+        start = end;
+    }
+}
+
+fn laps(count: usize, mut state: u64) {
+    let mut nanos = 0;
+    let mut done = 0;
+    while let Some(line) = hear() {
+        let budget: u128 = line.trim().parse().unwrap();
+        while nanos <= budget * 1000 {
+            let mut bars = random_bars(count, &mut state);
+            let clock = Instant::now();
+            sort_some(&mut bars, 0, count);
+            nanos += clock.elapsed().as_nanos();
+            done += 1;
+        }
+        say(&format!("{}", done - 1)); // The last one ended too late.
+    }
+}
+
+fn main() {
+    let arguments: Vec<String> = std::env::args().collect();
+    let count: usize = arguments[2].parse().unwrap();
+    let state: u64 = arguments[3].parse().unwrap();
+    if arguments[1] == "laps" {
+        laps(count, state);
+    } else {
+        step(count, state, arguments[4].parse().unwrap());
     }
 }
