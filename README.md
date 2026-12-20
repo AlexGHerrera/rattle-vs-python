@@ -2,7 +2,7 @@
 
 An experiment with [Rattle](https://github.com/anthropics/rattle), Anthropic's research language whose compiler checks proofs about your code, next to Python.
 
-The page in [`web`](web) runs a live race between them: a server starts both programs when you press the button. It isn't open to the public yet.
+[Start a live race](https://rattle-vs-python.vercel.app): a server runs both programs when you press the button. The page is in [`web`](web).
 
 ## The race
 
@@ -30,7 +30,7 @@ A small stock engine in both languages, and [20 bugs](mutants/mutants.py) that w
 
 Rattle missed two bugs in `replay`: one runs transfers backwards, and the other doesn't count those that were refused. Its contract says that no unit appears or disappears, and neither bug breaks that. A proof only covers what somebody wrote down. The example tests caught the first one.
 
-The same person, with Claude, wrote the code, the tests, the contracts and the bugs, so take the counts as an illustration.
+The code, the tests, the contracts and the bugs have the same author, so take the counts as an illustration.
 
 ## What it costs
 
@@ -45,4 +45,4 @@ The engine is in [`python/stock.py`](python/stock.py) and [`rattle/stock/src/lib
 
 Rattle is an unmaintained research preview that has not been security audited. To skip a build of several hours, the workflow uses [an unofficial build of its compiler](https://github.com/blackomw/rattle-prebuilt), pinned by hash.
 
-The code was written with Claude. This project is not affiliated with Anthropic.
+This project is not affiliated with Anthropic.
