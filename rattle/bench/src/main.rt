@@ -1,0 +1,37 @@
+//! `bench MOVES`: build a random day in a warehouse of 1,000 slots, replay it, and print the result and the time.
+
+#![dialect(Rust)]
+
+use std::time::Instant;
+use stock::{Move, replay};
+
+const SLOTS: u64 = 1000;
+
+/// The same generator as `python/bench.py`, so both replay the same moves.
+fn next(state: &mut u64) -> u64 {
+    *state = (*state * 1103515245 + 12345) % 2147483648;
+    *state / 65536
+}
+
+fn main() {
+    let count: usize = std::env::args().nth(1).unwrap().parse().unwrap();
+    let mut state = 42u64;
+    let mut moves = Vec::new();
+    for _ in 0..count {
+        let kind = (next(&mut state) % 3) as u8;
+        let a = (next(&mut state) % SLOTS) as usize;
+        let b = (next(&mut state) % SLOTS) as usize;
+        let qty = next(&mut state) % 100;
+        moves.push(Move { kind, a, b, qty });
+    }
+    let mut stock = vec![1000u64; SLOTS as usize];
+    let start = Instant::now();
+    let (received, shipped, refused) = replay(&mut stock, &moves);
+    let micros = start.elapsed().as_micros();
+    let mut check = 0u64;
+    for &cell in stock.iter() {
+        check = (check * 31 + cell) % 1000000007;
+    }
+    println!("{received} {shipped} {refused} {check}");
+    eprintln!("{micros}");
+}

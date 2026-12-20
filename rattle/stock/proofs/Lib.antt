@@ -1,0 +1,29 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from RattleGenerated.Prelude use
+    List, [], length, suc, zero, refl, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌∷◌
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
+from Rattle.stock.specs use Fits, limit, total, units_at
+from native.List use elements, get_elem?-eq-get_or, get_or, get_or-set-ne, get_or-set_same, lengths, set
+from std.Logic use absurd, inl, inr, ◌⊎◌
+
+-- Writing one slot changes the total by just that slot's change.
+pub total-set : (stock : List ℕ) (slot new : ℕ) → slot < length stock
+    → total (set stock slot new) + units_at stock slot ≡ total stock + new
+total-set [] slot new within = absurd omega
+total-set (x ∷ rest) zero new within = omega
+total-set (x ∷ rest) (suc slot) new within =
+    let inner = total-set rest slot new omega in omega
+
+-- A slot's write keeps rule 1 if the new amount fits.
+pub fits-set : (stock : List ℕ) (slot new : ℕ) → Fits stock → new ≤ limit → Fits (set stock slot new)
+fits-set [] slot new fits small other = fits other
+fits-set (x ∷ rest) zero new fits small zero = small
+fits-set (x ∷ rest) zero new fits small (suc other) = fits (suc other)
+fits-set (x ∷ rest) (suc slot) new fits small zero = fits zero
+fits-set (x ∷ rest) (suc slot) new fits small (suc other) =
+    fits-set rest slot new (λ it. fits (suc it)) small other
+
+pub ruleset default_tactic = (auto, with_elements, elements, lengths, total-set, fits-set)

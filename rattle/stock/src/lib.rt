@@ -1,0 +1,116 @@
+//! A warehouse stock engine. `stock` is a slice with the units in each slot.
+//! The same algorithm as `python/stock.py`, with contracts.
+
+#![targets("x86_64-linux")]
+#![total]
+
+pub const LIMIT: u64 = 1_000_000_000;
+
+pub const RECEIVE: u8 = 0;
+pub const SHIP: u8 = 1;
+
+#[derive(Clone, Copy)]
+pub struct Move {
+    pub kind: u8,
+    pub a: usize,
+    pub b: usize,
+    pub qty: u64,
+}
+
+/// Add `qty` units to a slot. Return false, changing nothing, if the move is not valid.
+pub fn receive(stock: &mut [u64], slot: usize, qty: u64) -> bool
+    requires { specs.Fits stock.old }
+    ensures valid { result ≡ specs.can_receive stock.old slot qty }
+    ensures effect { stock.new ≡ cond result (specs.add stock.old slot qty) stock.old }
+    ensures fits { specs.Fits stock.new }
+    ensures units { specs.total stock.new ≡ specs.total stock.old + cond result qty 0 }
+{
+    if slot >= stock.len() {
+        return false;
+    }
+    if qty == 0 || qty > LIMIT {
+        return false;
+    }
+    if stock[slot] + qty > LIMIT {
+        return false;
+    }
+    stock[slot] = stock[slot] + qty;
+    true
+}
+
+/// Take `qty` units out of a slot. Return false, changing nothing, if the move is not valid.
+pub fn ship(stock: &mut [u64], slot: usize, qty: u64) -> bool
+    requires { specs.Fits stock.old }
+    ensures valid { result ≡ specs.can_ship stock.old slot qty }
+    ensures effect { stock.new ≡ cond result (specs.remove stock.old slot qty) stock.old }
+    ensures fits { specs.Fits stock.new }
+    ensures units { specs.total stock.new + cond result qty 0 ≡ specs.total stock.old }
+{
+    if slot >= stock.len() {
+        return false;
+    }
+    if qty == 0 || qty > stock[slot] {
+        return false;
+    }
+    stock[slot] = stock[slot] - qty;
+    true
+}
+
+/// Move `qty` units between two slots. Return false, changing nothing, if the move is not valid.
+pub fn transfer(stock: &mut [u64], source: usize, target: usize, qty: u64) -> bool
+    requires { specs.Fits stock.old }
+    ensures valid { result ≡ specs.can_transfer stock.old source target qty }
+    ensures effect {
+        stock.new ≡ cond result (specs.add (specs.remove stock.old source qty) target qty) stock.old
+    }
+    ensures fits { specs.Fits stock.new }
+    ensures units { specs.total stock.new ≡ specs.total stock.old }
+{
+    if source == target {
+        return false;
+    }
+    if target >= stock.len() {
+        return false;
+    }
+    if qty > LIMIT || stock[target] + qty > LIMIT {
+        return false;
+    }
+    if !ship(stock, source, qty) {
+        return false;
+    }
+    stock[target] = stock[target] + qty;
+    true
+}
+
+/// Apply moves in order. Return the units received, the units shipped and the refusals.
+pub fn replay(stock: &mut [u64], moves: &[Move]) -> (u64, u64, usize)
+    requires fits { specs.Fits stock.old }
+    requires short { length moves.now ≤ 4294967296 }
+    ensures units { specs.total stock.new + result.1 ≡ specs.total stock.old + result.0 }
+    ensures fits { specs.Fits stock.new }
+    ensures refusals { result.2 ≤ length moves.now }
+{
+    let mut received = 0;
+    let mut shipped = 0;
+    let mut refused = 0;
+    for &step in moves {
+        if step.kind == RECEIVE {
+            if receive(stock, step.a, step.qty) {
+                received += step.qty;
+            } else {
+                refused += 1;
+            }
+        } else if step.kind == SHIP {
+            if ship(stock, step.a, step.qty) {
+                shipped += step.qty;
+            } else {
+                refused += 1;
+            }
+        } else {
+            if !transfer(stock, step.a, step.b, step.qty) {
+                refused += 1;
+            }
+        }
+    }
+    (received, shipped, refused)
+}

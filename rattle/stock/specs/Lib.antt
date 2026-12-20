@@ -1,0 +1,40 @@
+-- What the contracts mean. This is the part that a person has to read and agree with.
+
+from RattleGenerated.Prelude use
+    Bool, List, [], false, leb, length, ltb, true, ℕ, ◌&&◌, ◌+◌, ◌-◌, ◌≤◌, ◌∷◌, not, eqb
+from native.List use get_or, set
+
+-- The most units that fit in a slot.
+abbrev pub limit : ℕ
+limit = 1000000000
+
+-- The units in a slot. A slot that does not exist has none.
+abbrev pub units_at : List ℕ → ℕ → ℕ
+units_at stock slot = get_or stock slot 0
+
+-- Rule 1: no slot is over its limit. (No cell can be negative: they are natural numbers, and `-` has to be proved.)
+abbrev pub Fits : List ℕ → Type 0
+Fits stock = (slot : ℕ) → units_at stock slot ≤ limit
+
+-- Rule 2 is about this: the units in the whole warehouse.
+abbrev pub total : List ℕ → ℕ
+total [] = 0
+total (x ∷ rest) = x + total rest
+
+abbrev pub add : List ℕ → ℕ → ℕ → List ℕ
+add stock slot qty = set stock slot (units_at stock slot + qty)
+
+abbrev pub remove : List ℕ → ℕ → ℕ → List ℕ
+remove stock slot qty = set stock slot (units_at stock slot - qty)
+
+-- Exactly when each move has to be accepted.
+abbrev pub can_receive : List ℕ → ℕ → ℕ → Bool
+can_receive stock slot qty = ltb slot (length stock) && (ltb 0 qty && leb (units_at stock slot + qty) limit)
+
+abbrev pub can_ship : List ℕ → ℕ → ℕ → Bool
+can_ship stock slot qty = ltb slot (length stock) && (ltb 0 qty && leb qty (units_at stock slot))
+
+abbrev pub can_transfer : List ℕ → ℕ → ℕ → ℕ → Bool
+can_transfer stock source target qty =
+    not (eqb source target) && (ltb target (length stock)
+      && (leb (units_at stock target + qty) limit && can_ship stock source qty))

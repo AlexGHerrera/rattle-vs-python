@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from RattleGenerated.Prelude use length, ◌*◌, ◌+◌, ◌≡◌, ◌≤◌
+from Rattle.stock.crate.given use replay-given
+from Rattle.stock.specs use Fits, limit, total
+
+abbrev pub replay {𝓁} : replay-given {𝓁, _}
+replay = record {
+  loop-step = λ now.
+      (total now.stock.old + now.shipped ≡ total now.args.stock.old + now.received)
+      × Fits now.stock.old
+      × (now.refused + length now.step-iterator ≤ length now.args.moves.now)
+      × (now.received + length now.step-iterator * limit ≤ length now.args.moves.now * limit)
+      × (now.shipped + length now.step-iterator * limit ≤ length now.args.moves.now * limit);
+}
