@@ -28,7 +28,7 @@ jobs:
           curl -fsSL -o kit.tar.gz https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/rattle-kit-3237c1496-linux-amd64.tar.gz
           echo "b896e52102436f550b4cf90845979b362df288ce7e7a268dba2656deb0b82e57  kit.tar.gz" | sha256sum -c
           mkdir kit && tar -xzf kit.tar.gz -C kit --strip-components=1 && rm kit.tar.gz
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/bazel-disk
           key: bazel-3237c14-${{ github.run_id }}
@@ -38,7 +38,16 @@ jobs:
           mkdir -p results
           cd rattle
           set -o pipefail
-          ../kit/bin/bazel build --disk_cache=$HOME/bazel-disk //stock //bench 2>&1 | tee ../results/build.log
+          ../kit/bin/bazel build --keep_going --disk_cache=$HOME/bazel-disk //race //bench //race_sort //stock 2>&1 | tee ../results/build.log
+      # Also after a failed proof, so that the next run doesn't check the standard library again.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always()
+        with:
+          path: ~/bazel-disk
+          key: bazel-3237c14-${{ github.run_id }}
+      - name: Run the race
+        if: always()
+        run: python scripts/race_speed.py
       - name: Hunt the bugs with the Python tests
         run: python mutants/run_python.py
       - name: Hunt the bugs with the Rattle proofs

@@ -1,0 +1,33 @@
+//! Insertion sort, one step at a time, so that a race can show the bars while they move.
+//! The same algorithm as `python/race.py`, proved: the bars end up in order, and none is lost, added or changed.
+
+#![targets("x86_64-linux")]
+#![total]
+
+/// Bars before `end` are in order. Move the one at `end` to its place.
+pub fn insert(bars: &mut [u32], end: usize)
+    requires inside { end < length bars.old }
+    requires sorted { specs.SortedBefore bars.old end }
+    ensures sorted { specs.SortedBefore bars.new (end + 1) }
+    ensures same { specs.Perm bars.old bars.new }
+{
+    let mut i = end;
+    while i > 0 && bars[i - 1] > bars[i] {
+        bars.swap(i - 1, i);
+        i -= 1;
+    }
+}
+
+/// Bars before `start` are in order. Put those before `end` in order too.
+pub fn sort_some(bars: &mut [u32], start: usize, end: usize)
+    requires inside { (start ≤ end) × (end ≤ length bars.old) }
+    requires sorted { specs.SortedBefore bars.old start }
+    ensures sorted { specs.SortedBefore bars.new end }
+    ensures same { specs.Perm bars.old bars.new }
+{
+    let mut next = start;
+    while next < end {
+        insert(bars, next);
+        next += 1;
+    }
+}

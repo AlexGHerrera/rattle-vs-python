@@ -1,0 +1,42 @@
+//! `race BARS SEED FRAMES`: sort random bars, and print a frame each time that a share of them is in order.
+//! A frame is the time spent sorting so far in microseconds, the bars in order, and a sample of the bars' heights.
+
+#![dialect(Rust)]
+
+use race_sort::sort_some;
+use std::io::Write;
+use std::time::Instant;
+
+const COLUMNS: usize = 120;
+
+fn show(bars: &[u32], done: usize, micros: u128) {
+    let columns = if bars.len() < COLUMNS { bars.len() } else { COLUMNS };
+    let mut line = format!("{micros} {done}");
+    for column in 0..columns {
+        let height = bars[column * bars.len() / columns];
+        line.push_str(&format!(" {height}"));
+    }
+    println!("{line}");
+    std::io::stdout().flush().unwrap();
+}
+
+fn main() {
+    let mut arguments = std::env::args().skip(1).map(|it| it.parse::<u64>().unwrap());
+    let count = arguments.next().unwrap() as usize;
+    let mut state = arguments.next().unwrap() % 2147483648;
+    let frames = arguments.next().unwrap() as usize;
+    let mut bars = Vec::new();
+    for _ in 0..count {
+        state = (state * 1103515245 + 12345) % 2147483648;
+        bars.push((state / 65536 % 1000) as u32);
+    }
+    show(&bars, 0, 0);
+    let mut micros = 0;
+    for frame in 0..frames {
+        let (start, end) = (count * frame / frames, count * (frame + 1) / frames);
+        let clock = Instant::now();
+        sort_some(&mut bars, start, end);
+        micros += clock.elapsed().as_micros();
+        show(&bars, end, micros);
+    }
+}

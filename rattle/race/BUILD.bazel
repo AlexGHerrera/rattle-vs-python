@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# The sort is proved in //race_sort. This program around it, which reads the clock and prints, is not.
+rattle_binary(
+    name = "race",
+    o3 = True,
+    proved = False,
+    whole_program = True,
+    deps = [
+        "//race_sort",
+        "@rattle//library/std",
+    ],
+)

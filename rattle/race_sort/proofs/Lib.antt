@@ -1,0 +1,9 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.core.specs.Lemmas.Unsafe.Elements use swap_permutes
+from native.List use elements, lengths
+use std.List.Perm
+
+pub ruleset default_tactic = (auto, with_elements, elements, lengths, swap_permutes, Perm.refl, Perm.symm, Perm.trans)
