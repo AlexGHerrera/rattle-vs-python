@@ -106,7 +106,8 @@ $("race").addEventListener("submit", async event => {
   }
   $("go").disabled = false;
 });
-for (const name in lanes) { lanes[name] = {heights: Array.from({length: 120}, (_, i) => (i * 7919 + 211) % 1000), share: 0}; draw(name); }
+const waiting = Array.from({length: 120}, () => Math.random() * 1000);
+for (const name in lanes) { lanes[name] = {heights: waiting, share: 0}; draw(name); }
 addEventListener("resize", () => Object.keys(lanes).forEach(draw));
 }
 </script>

@@ -1,0 +1,40 @@
+name: race
+on:
+  workflow_dispatch:
+  push:
+    branches: [race-build]
+permissions:
+  contents: read
+jobs:
+  race:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      # An unofficial build of Anthropic's compiler, pinned by hash. Its sources match the official commit 3237c14.
+      - name: Get the Rattle toolchain
+        run: |
+          grep -q avx2 /proc/cpuinfo
+          curl -fsSL -o kit.tar.gz https://github.com/blackomw/rattle-prebuilt/releases/download/v0.1.0/rattle-kit-3237c1496-linux-amd64.tar.gz
+          echo "b896e52102436f550b4cf90845979b362df288ce7e7a268dba2656deb0b82e57  kit.tar.gz" | sha256sum -c
+          mkdir kit && tar -xzf kit.tar.gz -C kit --strip-components=1 && rm kit.tar.gz
+      - name: Build the race
+        run: |
+          cd rattle
+          ../kit/bin/bazel build //race
+          file -L bazel-bin/race/race
+          sha256sum bazel-bin/race/race
+      - name: Run it against Python
+        run: python scripts/race_speed.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: race
+          path: |
+            results
+            rattle/bazel-bin/race/race
