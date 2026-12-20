@@ -1,0 +1,82 @@
+{
+  "receive-slot-off-by-one": {
+    "examples": true,
+    "properties": true
+  },
+  "receive-zero": {
+    "examples": true,
+    "properties": true
+  },
+  "receive-limit-strict": {
+    "examples": false,
+    "properties": true
+  },
+  "receive-limit-ignores-stock": {
+    "examples": true,
+    "properties": true
+  },
+  "receive-overwrites": {
+    "examples": true,
+    "properties": true
+  },
+  "receive-loses-one": {
+    "examples": false,
+    "properties": true
+  },
+  "ship-slot-off-by-one": {
+    "examples": true,
+    "properties": true
+  },
+  "ship-zero": {
+    "examples": false,
+    "properties": true
+  },
+  "ship-keeps-last-unit": {
+    "examples": false,
+    "properties": true
+  },
+  "ship-oversells-by-one": {
+    "examples": true,
+    "properties": true
+  },
+  "ship-adds": {
+    "examples": true,
+    "properties": true
+  },
+  "transfer-same-slot": {
+    "examples": false,
+    "properties": true
+  },
+  "transfer-target-off-by-one": {
+    "examples": true,
+    "properties": true
+  },
+  "transfer-no-limit": {
+    "examples": false,
+    "properties": true
+  },
+  "transfer-limit-strict": {
+    "examples": false,
+    "properties": true
+  },
+  "transfer-checks-source-limit": {
+    "examples": false,
+    "properties": true
+  },
+  "transfer-duplicates": {
+    "examples": true,
+    "properties": true
+  },
+  "replay-counts-refused-delivery": {
+    "examples": false,
+    "properties": true
+  },
+  "replay-swaps-slots": {
+    "examples": true,
+    "properties": false
+  },
+  "replay-hides-refused-transfers": {
+    "examples": false,
+    "properties": false
+  }
+}
