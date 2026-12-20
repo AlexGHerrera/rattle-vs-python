@@ -16,6 +16,8 @@ The gap depends on the processor. On GitHub's runners, Rattle's sort was between
 
 Rattle checks a proof that [the sort](rattle/race_sort/src/lib.rt) puts the bars in order without losing or changing any. The program around it, which reads the clock and prints, isn't proved.
 
+The page runs up to 500 races a day, 1,500 a month and 20 a day for each visitor, to stay within a free hosting quota. Past that, it plays [a recorded race](web/public/recorded) and says so. The count is approximate, since it lives in a cache.
+
 ## The bugs
 
 A small stock engine in both languages, and [20 bugs](mutants/mutants.py) that were fixed in advance.

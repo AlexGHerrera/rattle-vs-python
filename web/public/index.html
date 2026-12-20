@@ -32,6 +32,34 @@ button:disabled{opacity:.45;cursor:default}
 .top{min-height:calc(2.1 * clamp(28px,4.4vw,54px) + 5.6em)}
 .note{padding:40px var(--gutter) 64px;color:var(--muted);display:grid;gap:14px}
 .note p{margin:0;max-width:68ch}
+.below{padding:72px var(--gutter) 0;display:grid;grid-template-columns:minmax(0,1fr);gap:28px;max-width:1240px}
+.below p{margin:0;max-width:62ch}
+.below h3{margin:0;font-size:22px;font-weight:800;line-height:1.2}
+.below .soft{color:var(--muted)}
+.hunt{display:grid;grid-template-columns:minmax(0,1fr);gap:30px}
+.hunt>div{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.hunt .score{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.hunt .score b{font-weight:800;font-size:clamp(24px,3.4vw,40px);line-height:1;white-space:nowrap}
+.bugs{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.bugs svg{width:100%;height:auto;display:block;border-radius:6px;padding:14%;color:var(--paper)}
+.bugs .caught{background:var(--paper);color:var(--ink)}
+.bugs .luck{outline:2px dashed var(--muted);outline-offset:-2px}
+.pages{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.pages>div{display:grid;gap:12px}
+.sheet{display:grid;gap:3px}
+.sheet i{height:3px;border-radius:2px;background:var(--paper)}
+.sheet .rule{background:hsl(45 92% 58%)}
+.sheet .proof{background:hsl(265 92% 72%)}
+.key{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.key li{display:flex;gap:10px;align-items:baseline}
+.key li::before{content:"";flex:none;width:14px;height:14px;border-radius:3px;background:var(--paper);transform:translateY(2px)}
+.key .rule::before{background:hsl(45 92% 58%)}
+.key .proof::before{background:hsl(265 92% 72%)}
+.choose{display:grid;gap:28px}
+.choose>div{display:grid;gap:8px;align-content:start}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+@media(min-width:900px){.below{padding-top:110px}.bugs{grid-template-columns:repeat(20,1fr)}.choose{grid-template-columns:1fr 1fr;gap:60px}.pages{gap:60px}}
 @media(min-width:900px){.extra button{width:auto}.top{min-height:0}}
 </style>
 </head>
@@ -51,9 +79,39 @@ button:disabled{opacity:.45;cursor:default}
 <div class="lane"><canvas role="img" aria-label="Calle de Python"></canvas><div class="name">Python</div><div class="count"></div></div>
 <div class="extra"></div>
 </article>
+<section class="below">
+<h2>¿Y quién pilla los fallos?</h2>
+<p>Metimos 20 fallos a propósito en otro programa, uno que lleva un almacén. Después contamos cuántos se detectan antes de usarlo. Los bichos enjaulados son los fallos detectados, y los sueltos se escaparon.</p>
+<div class="hunt">
+<div data-caught="10"><div class="score"><h3>Python, con ejemplos escritos a mano</h3><b>10 de 20</b></div></div>
+<div data-caught="17" data-luck="1"><div class="score"><h3>Python, con miles de casos al azar</h3><b>17 o 18</b></div></div>
+<div data-caught="18"><div class="score"><h3>Rattle, con demostraciones</h3><b>18 de 20</b></div></div>
+</div>
+<p>Los casos al azar dependen de la suerte. Rattle da siempre el mismo resultado, porque no acepta el programa hasta que se demuestra que cumple las reglas escritas.</p>
+<p>Los dos fallos que se le escaparon cumplían todas las reglas. Faltaba escribir la regla que los prohibía.</p>
+</section>
+<section class="below">
+<h2>Esa seguridad se paga escribiendo</h2>
+<p>Esto es lo que hay que escribir para ordenar las barras de la carrera. Cada raya es una línea.</p>
+<div class="pages">
+<div><h3>Python: 8 líneas</h3><div class="sheet" data-lines="8"></div></div>
+<div><h3>Rattle: 171 líneas</h3><ul class="key"><li>18 de programa</li><li class="rule">16 de reglas</li><li class="proof">137 de demostración</li></ul><div class="sheet" data-lines="18 16 137"></div></div>
+</div>
+<p>En el programa del almacén la distancia casi desaparece: 142 líneas en Python, contando las pruebas, y 164 en Rattle.</p>
+</section>
+<section class="below">
+<h2>¿Cuál usarías hoy?</h2>
+<div class="choose">
+<div><h3>Python, para casi todo</h3><p>Se escribe rápido, lo conoce muchísima gente y ya trae hechas las piezas difíciles. La revancha lo demuestra.</p></div>
+<div><h3>Rattle, para aprender lo que viene</h3><p>Es un experimento de Anthropic sin mantenimiento ni revisión de seguridad. Al cambiar el programa, a veces toca rehacer la demostración. La primera comprobación tardó unos 9 minutos y las siguientes, alrededor de uno.</p></div>
+</div>
+<p class="soft">Los dos programas, las reglas, las pruebas y los fallos los escribió Claude, así que toma las cifras como una ilustración. Está todo en <a href="https://github.com/AlexGHerrera/rattle-vs-python">GitHub</a>.</p>
+</section>
 <div class="note">
 <p>Esto no es un vídeo. Al pulsar, un servidor ejecuta los dos programas con barras nuevas, por turnos, y la página dibuja lo que va contando cada uno. El reloj suma solo el tiempo que pasan ordenando.</p>
 <p>En la primera carrera se ordenan 8.000 barras y en la revancha, 40.000. Se dibujan 120 de ellas, repartidas por igual. Cada arcoíris pequeño es otra tanda de barras nuevas, ya ordenada.</p>
+<p>Cuánto gana cada uno depende del ordenador. En otros dos, con el mismo método, Rattle fue unas 70 y unas 150 veces más rápido.</p>
+<p>Hay un máximo de carreras en directo al día. Cuando se acaban, la página pone la repetición de una carrera real y te avisa.</p>
 </div>
 </main>
 <script>
@@ -114,8 +172,23 @@ function drawWall(canvas, count) {
   }
 }
 
-async function* lines(kind) {
-  const answer = await fetch(`/api/race?kind=${kind}&seed=${Math.floor(Math.random() * 1e9)}`);
+async function* lines(kind, onReplay) {
+  let answer = await fetch(`/api/race?kind=${kind}&seed=${Math.floor(Math.random() * 1e9)}`);
+  if (answer.status === 429) {
+    answer = await fetch(`/recorded/${kind}.txt`);
+    if (!answer.ok) throw new Error(answer.status);
+    onReplay?.();
+    const from = performance.now();
+    for (const line of (await answer.text()).split("\n")) {
+      // The other program had as much time, so a race lasts twice what its clock says.
+      if (kind !== "slow" && line.startsWith("frame ")) {
+        const wait = from + line.split(" ", 2)[1] / 500 - performance.now();
+        if (wait > 0) await new Promise(done => setTimeout(done, wait));
+      }
+      yield line;
+    }
+    return;
+  }
   if (!answer.ok) throw new Error(answer.status);
   const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
   for (let rest = "", part; !(part = await reader.read()).done;) {
@@ -155,9 +228,12 @@ for (const race of document.querySelectorAll(".race")) {
     onceCount.textContent = "";
     againCount.textContent = "";
     state = {heights: start, laps: 0};
-    let finished = false;
+    let finished = false, replay = false;
     try {
-      for await (const line of lines(kind)) {
+      for await (const line of lines(kind, () => {
+        replay = true;
+        say("Repetición de una carrera real", "Se han acabado las carreras en directo de hoy.");
+      })) {
         const [word, ...rest] = line.split(" ");
         if (word === "frame") {
           Object.assign(state, frameOf(rest));
@@ -172,7 +248,7 @@ for (const race of document.querySelectorAll(".race")) {
       if (!finished) throw new Error("the race stopped");
       onceCount.textContent = times(1);
       say(`${names[once]} ha acabado una vez. ${names[again]}, ${whole.format(state.laps)}.`,
-        kind === "same" ? "En el mismo tiempo y con el mismo método." : "En el mismo tiempo. Elegir bien el método pesa más que el lenguaje.");
+        (replay ? "Es la repetición de una carrera real. " : "") + (kind === "same" ? "En el mismo tiempo y con el mismo método." : "En el mismo tiempo. Elegir bien el método pesa más que el lenguaje."));
       if (kind === "same") offerSlow();
     } catch (error) {
       console.error(error);
@@ -227,6 +303,27 @@ for (const race of document.querySelectorAll(".race")) {
   go.addEventListener("click", run);
   addEventListener("resize", redraw);
   draw();
+}
+
+const bug = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="14" rx="5" ry="7" fill="currentColor" stroke="none"/><circle cx="12" cy="5.5" r="2.8" fill="currentColor" stroke="none"/><path d="M7 11 3 8M17 11l4-3M7 15H2M17 15h5M7.5 18 4 21M16.5 18 20 21"/></svg>';
+for (const row of document.querySelectorAll("[data-caught]")) {
+  const caught = Number(row.dataset.caught), luck = Number(row.dataset.luck ?? 0);
+  const all = document.createElement("div");
+  all.className = "bugs";
+  all.innerHTML = bug.repeat(20);
+  [...all.children].forEach((it, i) => it.classList.add(i < caught ? "caught" : i < caught + luck ? "luck" : "free"));
+  row.append(all);
+}
+for (const sheet of document.querySelectorAll("[data-lines]")) {
+  sheet.dataset.lines.split(" ").forEach((count, part) => {
+    for (let i = 0; i < count; i++) {
+      const line = document.createElement("i");
+      line.className = ["", "rule", "proof"][part];
+      // Uneven, as lines of code are.
+      line.style.width = `${38 + (i * 37 + part * 13) % 60}%`;
+      sheet.append(line);
+    }
+  });
 }
 }
 </script>
