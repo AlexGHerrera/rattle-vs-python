@@ -1,0 +1,82 @@
+{
+  "receive-slot-off-by-one": {
+    "proof": true,
+    "seconds": 5.0
+  },
+  "receive-zero": {
+    "proof": true,
+    "seconds": 3.4
+  },
+  "receive-limit-strict": {
+    "proof": true,
+    "seconds": 3.3
+  },
+  "receive-limit-ignores-stock": {
+    "proof": true,
+    "seconds": 3.0
+  },
+  "receive-overwrites": {
+    "proof": true,
+    "seconds": 2.9
+  },
+  "receive-loses-one": {
+    "proof": true,
+    "seconds": 3.2
+  },
+  "ship-slot-off-by-one": {
+    "proof": true,
+    "seconds": 2.9
+  },
+  "ship-zero": {
+    "proof": true,
+    "seconds": 3.2
+  },
+  "ship-keeps-last-unit": {
+    "proof": true,
+    "seconds": 2.8
+  },
+  "ship-oversells-by-one": {
+    "proof": true,
+    "seconds": 3.0
+  },
+  "ship-adds": {
+    "proof": true,
+    "seconds": 3.0
+  },
+  "transfer-same-slot": {
+    "proof": true,
+    "seconds": 3.3
+  },
+  "transfer-target-off-by-one": {
+    "proof": true,
+    "seconds": 2.9
+  },
+  "transfer-no-limit": {
+    "proof": true,
+    "seconds": 3.5
+  },
+  "transfer-limit-strict": {
+    "proof": true,
+    "seconds": 3.3
+  },
+  "transfer-checks-source-limit": {
+    "proof": true,
+    "seconds": 3.4
+  },
+  "transfer-duplicates": {
+    "proof": true,
+    "seconds": 3.8
+  },
+  "replay-counts-refused-delivery": {
+    "proof": true,
+    "seconds": 3.6
+  },
+  "replay-swaps-slots": {
+    "proof": false,
+    "seconds": 3.3
+  },
+  "replay-hides-refused-transfers": {
+    "proof": false,
+    "seconds": 3.3
+  }
+}

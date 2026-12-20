@@ -57,7 +57,7 @@
   },
   "transfer-limit-strict": {
     "examples": false,
-    "properties": true
+    "properties": false
   },
   "transfer-checks-source-limit": {
     "examples": false,

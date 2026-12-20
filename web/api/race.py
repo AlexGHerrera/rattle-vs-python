@@ -19,9 +19,9 @@ RATTLE = [*os.environ.get("RATTLE_RUNNER", "").split(), str(PROGRAMS / "race")]
 PYTHON = [sys.executable, str(PROGRAMS / "race.py")]
 # What sorts once, what does laps, the bars and the frames.
 KINDS = {
-    "same": (PYTHON, RATTLE, "12000", 150),  # The same method in both.
-    "builtin": (RATTLE, PYTHON, "60000", 60),  # Python's own sort, which is written in C.
-    "slow": (RATTLE, None, "12000", 150),  # Just the frames of one sort, to play them slowly.
+    "same": (PYTHON, RATTLE, "8000", 120),  # The same method in both.
+    "builtin": (RATTLE, PYTHON, "40000", 60),  # Python's own sort, which is written in C.
+    "slow": (RATTLE, None, "8000", 120),  # Just the frames of one sort, to play them slowly.
 }
 
 

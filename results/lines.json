@@ -1,0 +1,18 @@
+{
+  "stock": {
+    "python_code": 48,
+    "rattle_code": 80,
+    "rattle_contracts": 22,
+    "rattle_specs": 24,
+    "rattle_proofs": 38,
+    "python_tests": 49,
+    "python_property_tests": 45
+  },
+  "sort": {
+    "python_code": 8,
+    "rattle_code": 18,
+    "rattle_contracts": 8,
+    "rattle_specs": 8,
+    "rattle_proofs": 137
+  }
+}
