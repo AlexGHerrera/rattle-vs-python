@@ -1,9 +1,122 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
+from RattleGenerated.Prelude use List, Some, length, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≢◌, ◌≤◌
 from Rattle.core.specs.Lemmas.Auto use auto, with_elements
-from Rattle.core.specs.Lemmas.Unsafe.Elements use swap_permutes
-from native.List use elements, lengths
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, same_or_not, swap_permutes
+from Rattle.race_sort.crate.needs use insert-loop-i-preserved-goal, insert-returns-clause-sorted-goal
+from Rattle.race_sort.specs use SortedBefore, SortedBesides
+from native.List use
+    elements, get_elem?, get_elem?-eq-get_or, get_or, get_or-set-ne, get_or-set_same, length-set, lengths, set
+from std.List use Perm
 use std.List.Perm
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, subst, sym, ◌∙◌
 
 pub ruleset default_tactic = (auto, with_elements, elements, lengths, swap_permutes, Perm.refl, Perm.symm, Perm.trans)
+
+height : (bars : List ℕ) (i : ℕ) {x : ℕ} → get_elem? bars i ≡ Some x → get_or bars i 0 ≡ x
+height bars i found = grind only (get_elem?-eq-get_or bars 0 (at_bound bars i found), found)
+
+-- The bar at `i` changes places with the taller one on its left, at `j`. All the others are still in order.
+pub moves_left : (bars new : List ℕ) (i j end x y : ℕ)
+    → i ≡ j + 1 → i < end
+    → get_elem? bars j ≡ Some x → get_elem? bars i ≡ Some y → y < x
+    → new ≡ set (set bars j y) i x
+    → SortedBesides bars end i → SortedBesides new end j
+moves_left bars new i j end x y next inside found-x found-y shorter is order a b before within elsewhere =
+    let x-was = height bars j found-x in
+    let y-was = height bars i found-y in
+    let apart : i ≢ j = λ same. omega in
+    let in-bars : i < length (set bars j y) =
+        omega only (length-set bars j y, at_bound bars i found-y) in
+    let x-now : get_or new i 0 ≡ x =
+        ap (λ it. get_or it i 0) is ∙ get_or-set_same (set bars j y) i x 0 in-bars in
+    let y-now : get_or new j 0 ≡ y =
+        ap (λ it. get_or it j 0) is ∙ get_or-set-ne (set bars j y) i j x 0 apart
+        ∙ get_or-set_same bars j y 0 (at_bound bars j found-x) in
+    let others : (k : ℕ) → k ≢ i → k ≢ j → get_or new k 0 ≡ get_or bars k 0 = λ k not-i not-j.
+        ap (λ it. get_or it k 0) is
+        ∙ get_or-set-ne (set bars j y) i k x 0 (λ same. not-i (sym same))
+        ∙ get_or-set-ne bars j k y 0 (λ same. not-j (sym same)) in
+    elim same_or_not b i [
+      | inl b-is ↦ elim same_or_not a j [
+        | inl a-is ↦ grind_qf only (a-is, b-is, x-now, y-now, shorter)
+        | inr a-not ↦
+            let a-not-i : a ≢ i = λ same. omega in
+            let a-first : a < j = omega in
+            let j-inside : j < end = omega in
+            let known = order a j a-first j-inside (λ same. apart (sym same)) in
+            grind_qf only (b-is, x-now, x-was, others a a-not-i a-not, known)
+      ]
+      | inr b-not ↦
+          let b-now = others b b-not elsewhere in
+          elim same_or_not a j [
+            | inl a-is ↦
+                let i-first : i < b = omega in
+                let known = order i b i-first within b-not in
+                grind_qf only (a-is, y-now, y-was, b-now, known)
+            | inr a-not ↦ elim same_or_not a i [
+              | inl a-is ↦
+                  let j-first : j < b = omega in
+                  let known = order j b j-first within b-not in
+                  grind_qf only (a-is, x-now, x-was, b-now, known)
+              | inr a-not-i ↦
+                  let known = order a b before within b-not in
+                  grind_qf only (others a a-not-i a-not, b-now, known)
+            ]
+          ]
+    ]
+
+-- Once the bar on its left isn't taller, the last bar is in its place too.
+pub settles : (bars : List ℕ) (i end : ℕ)
+    → (i ≤ 0) ⊎ (get_or bars (i - 1) 0 ≤ get_or bars i 0)
+    → SortedBesides bars end i → SortedBefore bars end
+settles bars i end stops order a b before within = elim same_or_not b i [
+  | inr b-not ↦ order a b before within b-not
+  | inl b-is ↦ elim stops [
+    | inl first ↦ absurd omega
+    | inr fine ↦ elim same_or_not a (i - 1) [
+      | inl a-is ↦ grind_qf only (a-is, b-is, fine)
+      | inr a-not ↦
+          let a-first : a < i - 1 = omega in
+          let left-inside : i - 1 < end = omega in
+          let left-not : i - 1 ≢ i = λ same. omega in
+          let known = order a (i - 1) a-first left-inside left-not in
+          grind_qf only (b-is, fine, known)
+    ]
+  ]
+]
+
+pub insert-loop-i-preserved {𝓁} : insert-loop-i-preserved-goal {𝓁}
+insert-loop-i-preserved known =
+    let (low, same-length, same-bars, order) = known.loop-i.invariant in
+    let (x, y, found-x, found-y, is) = known.swap.ensures.value in
+    let next : known.loop-i.i ≡ known.i.result + 1 = omega only (known.i.is, known.if-i-gt0.is) in
+    let shorter : y < x =
+        grind_qf only (found-x, found-y, known.element-bars.is, known.element-bars-2.is, known.if-bars-bars.is) in
+    let left : known.loop-i.i - 1 ≡ known.i.result = sym known.i.is in
+    (
+      omega only (low, next),
+      known.borrow-swap.length ∙ same-length,
+      Perm.trans same-bars
+        (subst (λ it. Perm known.loop-i.bars it) (sym is)
+          (Perm.symm (swap_permutes known.loop-i.bars (known.loop-i.i - 1) known.loop-i.i found-x found-y))),
+      subst (λ it. SortedBesides known.borrow-swap.new (known.args.end + 1) it) left
+        (moves_left known.loop-i.bars known.borrow-swap.new known.loop-i.i (known.loop-i.i - 1) (known.args.end + 1) x y
+          (omega only (next, left)) (omega only (low)) found-x found-y shorter is order)
+    )
+
+pub insert-returns-clause-sorted {𝓁} : insert-returns-clause-sorted-goal {𝓁}
+insert-returns-clause-sorted known =
+    let order = known.loop-i.invariant.3 in
+    let stops : (known.loop-i.i ≤ 0) ⊎ (get_or known.loop-i.bars (known.loop-i.i - 1) 0 ≤ get_or known.loop-i.bars known.loop-i.i 0) =
+        elim known.not-then-i-gt0.branch [
+          | inl way ↦ inl way.if-i-gt0.is
+          | inr way ↦ inr (grind_qf only (
+              height known.loop-i.bars (known.loop-i.i - 1) way.element-bars.is,
+              height known.loop-i.bars known.loop-i.i way.element-bars-2.is,
+              way.if-bars-bars.is))
+        ] in
+    subst (λ it. SortedBefore it (known.args.end + 1)) (sym known.end-bars)
+      (settles known.loop-i.bars known.loop-i.i (known.args.end + 1) stops order)

@@ -3,112 +3,222 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Carrera en directo: Rattle y Python</title>
+<title>Rattle contra Python, en directo</title>
+<meta name="description" content="Un servidor ejecuta los dos lenguajes al pulsar Salida. Del confeti al arcoíris: quién ordena más rápido.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;800&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#0d0d0c;--surface:#1a1a18;--paper:#ecebe7;--muted:#9c9a93;--line:rgba(236,235,231,.16);--accent:#ff5a1f}
+:root{color-scheme:dark;--ink:#0d0d0c;--paper:#ecebe7;--muted:#a9a79f;--accent:#ff5a1f;--gutter:max(20px,env(safe-area-inset-left))}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--ink);color:var(--paper);font:17px/1.5 "Libre Franklin",system-ui,sans-serif}
-main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) 64px}
-h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance}
-p{max-width:62ch;margin:0 0 20px}
-form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:24px}
-fieldset{border:0;padding:0;margin:0;display:flex;gap:8px}
-legend{padding:0;margin-bottom:6px;color:var(--muted);font-size:15px}
-fieldset label{cursor:pointer}
-fieldset input{position:absolute;opacity:0}
-fieldset span{display:grid;place-items:center;min-height:48px;padding:0 16px;border:1px solid var(--line);border-radius:12px}
-fieldset input:checked+span{background:var(--paper);color:var(--ink);font-weight:700}
-fieldset input:focus-visible+span,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-button{min-height:48px;padding:0 28px;border:0;border-radius:12px;background:var(--accent);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-.lanes{display:grid;gap:12px}
-section{background:var(--surface);border-radius:20px;padding:12px 16px 14px}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
-h2{font-size:24px;margin:0}
-output{font-variant-numeric:tabular-nums;font-weight:800;font-size:24px}
-canvas{display:block;width:100%;height:clamp(96px,16vh,230px)}
-#verdict{min-height:3em;margin-top:22px;font-size:20px;font-weight:700}
-small{display:block;color:var(--muted);font-size:15px;max-width:70ch}
-@media(min-width:900px){.lanes{grid-template-columns:1fr 1fr}canvas{height:38vh}}
+body{margin:0;background:var(--ink);color:var(--paper);font:500 17px/1.5 "Libre Franklin",system-ui,sans-serif}
+.race{display:grid;grid-template-rows:auto 1fr auto 1fr auto;height:100svh;min-height:560px;max-height:1100px}
+.top{padding:18px var(--gutter) 12px}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1,h2{font-size:clamp(28px,4.4vw,54px)}
+.top p{margin:6px 0 0;color:var(--muted)}
+.lane{position:relative;overflow:hidden}
+.lane canvas{position:absolute;inset:0;width:100%;height:100%}
+.name{position:absolute;left:var(--gutter);top:10px;font-size:clamp(24px,3.4vw,40px);font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.count{position:absolute;right:var(--gutter);top:10px;font-size:clamp(24px,3.4vw,40px);font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:right}
+.name,.count{background:var(--ink);padding:2px 10px;border-radius:8px;margin:0 -10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px var(--gutter)}
+.clock{font-size:clamp(34px,5vw,60px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+button{min-height:52px;padding:0 30px;border:0;border-radius:12px;background:var(--accent);color:var(--ink);font:inherit;font-size:19px;font-weight:800;cursor:pointer}
+button:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.quiet{background:none;color:var(--paper);box-shadow:inset 0 0 0 2px var(--paper)}
+.verdict{min-height:5.4em;padding:14px var(--gutter) 18px;font-size:clamp(19px,2.2vw,26px);font-weight:800;line-height:1.25;text-wrap:balance}
+.verdict button{display:block;margin-top:12px;font-size:17px;min-height:46px}
+.note{padding:40px var(--gutter) 64px;color:var(--muted);display:grid;gap:14px}
+.note p{margin:0;max-width:68ch}
+@media(min-width:900px){.verdict{min-height:4em}.verdict button{display:inline-block;margin:0 0 0 18px}}
 </style>
 </head>
 <body>
 <main>
-<h1>Ordena estas barras. ¿Quién acaba antes?</h1>
-<p>Pulsa «Salida» y un servidor ejecuta los dos programas en ese momento, con las mismas barras y el mismo método.</p>
-<form id="race">
-<fieldset><legend>Barras</legend>
-<label><input type="radio" name="bars" value="1000"><span>1.000</span></label>
-<label><input type="radio" name="bars" value="4000" checked><span>4.000</span></label>
-<label><input type="radio" name="bars" value="8000"><span>8.000</span></label>
-</fieldset>
-<button id="go">Salida</button>
-</form>
-<div class="lanes">
-<section><header><h2>Rattle</h2><output id="rattle-time">Listo</output></header><canvas id="rattle" role="img" aria-label="Barras que ordena Rattle"></canvas></section>
-<section><header><h2>Python</h2><output id="python-time">Listo</output></header><canvas id="python" role="img" aria-label="Barras que ordena Python"></canvas></section>
+<article class="race" data-kind="same" data-once="python" data-again="rattle">
+<div class="top"><h1>Dos lenguajes ordenan colores</h1><p>Los dos tienen el mismo tiempo y usan el mismo método.</p></div>
+<div class="lane"><canvas role="img" aria-label="Calle de Python"></canvas><div class="name">Python</div><div class="count"></div></div>
+<div class="bar"><div class="clock">0,0 s</div><button type="button">Salida</button></div>
+<div class="lane"><canvas role="img" aria-label="Calle de Rattle"></canvas><div class="name">Rattle</div><div class="count"></div></div>
+<div class="verdict" role="status"></div>
+</article>
+<article class="race" data-kind="builtin" data-once="rattle" data-again="python">
+<div class="top"><h2>La revancha: Python saca su as</h2><p>Ahora Python usa la función de ordenar que trae de serie, escrita en C.</p></div>
+<div class="lane"><canvas role="img" aria-label="Calle de Rattle"></canvas><div class="name">Rattle</div><div class="count"></div></div>
+<div class="bar"><div class="clock">0,0 s</div><button type="button">Revancha</button></div>
+<div class="lane"><canvas role="img" aria-label="Calle de Python"></canvas><div class="name">Python</div><div class="count"></div></div>
+<div class="verdict" role="status"></div>
+</article>
+<div class="note">
+<p>Esto no es un vídeo. Al pulsar, un servidor ejecuta los dos programas con barras nuevas, por turnos, y la página dibuja lo que va contando cada uno. El reloj suma solo el tiempo que pasan ordenando.</p>
+<p>En la primera carrera se ordenan 12.000 barras y en la revancha, 60.000. Se dibujan 120 de ellas, repartidas por igual. Cada arcoíris pequeño es otra tanda de barras nuevas, ya ordenada.</p>
 </div>
-<p id="verdict" role="status"></p>
-<small>El reloj cuenta solo el tiempo que cada programa pasa ordenando, medido en el servidor. Corren uno detrás de otro para no quitarse potencia. De todas las barras se dibujan 120, repartidas por igual.</small>
 </main>
 <script>
 {
-const $ = id => document.getElementById(id);
-const number = new Intl.NumberFormat("es-ES", {maximumFractionDigits: 1, useGrouping: "always"});
-const lanes = {rattle: {heights: []}, python: {heights: []}};
-const spell = micros => micros < 1e6 ? `${number.format(micros / 1e3)} ms` : `${number.format(micros / 1e6)} s`;
+const COLUMNS = 120;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const oneDecimal = new Intl.NumberFormat("es-ES", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const whole = new Intl.NumberFormat("es-ES", {useGrouping: "always"});
+const names = {python: "Python", rattle: "Rattle"};
+const times = count => `${whole.format(count)} ${count === 1 ? "vez" : "veces"}`;
+const spell = micros => micros < 1e5 ? `${oneDecimal.format(micros / 1e3)} milisegundos` : `${oneDecimal.format(micros / 1e6)} segundos`;
+// From violet to red without coming back, so that order reads as a rainbow.
+const colour = height => `hsl(${275 - height * .275} 92% ${58 - 8 * Math.sin(height / 1000 * Math.PI)}%)`;
+const confetti = () => Array.from({length: COLUMNS}, () => Math.random() * 1000);
 
-function draw(name) {
-  const canvas = $(name), {heights, share} = lanes[name], scale = devicePixelRatio || 1;
-  const width = canvas.width = Math.round(canvas.clientWidth * scale), height = canvas.height = Math.round(canvas.clientHeight * scale);
-  const pen = canvas.getContext("2d"), step = width / heights.length;
+function bars(pen, heights, x, y, width, height) {
+  const step = width / heights.length;
   heights.forEach((it, i) => {
-    pen.fillStyle = i < heights.length * share ? "#ff5a1f" : "#6b6963";
-    const tall = Math.max(scale, it / 1000 * height);
-    pen.fillRect(i * step, height - tall, Math.max(1, step - scale), tall);
+    const tall = (.06 + .94 * it / 1000) * height, left = Math.round(x + i * step);
+    pen.fillStyle = colour(it);
+    pen.fillRect(left, y + height - tall, Math.max(1, Math.round(x + (i + 1) * step) - left), tall);
   });
 }
 
-function show(line, bars) {
-  const [name, micros, done, ...heights] = line.split(" ");
-  if (!lanes[name]) return;
-  if (micros === "error") { lanes[name].failed = true; $(`${name}-time`).textContent = "No disponible"; return; }
-  Object.assign(lanes[name], {heights: heights.map(Number), share: done / bars, micros: Number(micros), finished: Number(done) === bars});
-  $(`${name}-time`).textContent = spell(Number(micros));
-  draw(name);
+function fit(canvas) {
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  const width = Math.round(canvas.clientWidth * scale), height = Math.round(canvas.clientHeight * scale);
+  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, {width, height});
+  return {pen: canvas.getContext("2d"), width, height, scale};
 }
 
-function verdict() {
-  const {rattle, python} = lanes;
-  if (rattle.failed || python.failed || !rattle.finished || !python.finished) return "Esta carrera no ha terminado bien, así que no cuenta.";
-  const [first, second, names] = rattle.micros <= python.micros ? [rattle, python, ["Rattle", "Python"]] : [python, rattle, ["Python", "Rattle"]];
-  return `${names[0]} ha tardado ${spell(first.micros)} y ${names[1]}, ${spell(second.micros)}: ${number.format(second.micros / Math.max(1, first.micros))} veces más.`;
+function drawOne(canvas, heights) {
+  const {pen, width, height} = fit(canvas);
+  pen.clearRect(0, 0, width, height);
+  // The tallest bars stay below the lane's name.
+  bars(pen, heights, 0, height * .22, width, height * .78);
 }
 
-$("race").addEventListener("submit", async event => {
-  event.preventDefault();
-  const bars = Number(new FormData(event.target).get("bars"));
-  $("go").disabled = true;
-  $("verdict").textContent = "";
-  for (const name in lanes) { lanes[name] = {heights: []}; $(`${name}-time`).textContent = "En la salida"; draw(name); }
-  try {
-    const answer = await fetch(`/api/race?bars=${bars}&seed=${Math.floor(Math.random() * 1e9)}`);
-    if (!answer.ok) throw new Error(answer.status);
-    const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
-    for (let rest = "", part; !(part = await reader.read()).done;) {
-      const lines = (rest + part.value).split("\n");
-      rest = lines.pop();
-      lines.forEach(line => show(line, bars));
-    }
-    $("verdict").textContent = verdict();
-  } catch {
-    $("verdict").textContent = "No se ha podido correr la carrera. Prueba otra vez en un momento.";
+/** `count` finished sorts, as a wall of small rainbows that share the lane. */
+function drawWall(canvas, count) {
+  const {pen, width, height, scale} = fit(canvas);
+  pen.clearRect(0, 0, width, height);
+  const top = 56 * scale, gap = (count > 60 ? 3 : 6) * scale, room = height - top;
+  let columns = 1;
+  // Each rainbow is about twice as wide as it is tall.
+  while (Math.ceil(count / columns) * (width / columns) * .5 > room && columns < count) columns++;
+  const rows = Math.ceil(count / columns), wide = width / columns, tall = room / rows;
+  const tile = document.createElement("canvas");
+  tile.width = Math.max(1, Math.round(wide - gap));
+  tile.height = Math.max(1, Math.round(tall - gap));
+  const shown = Math.min(COLUMNS, Math.max(12, Math.floor(tile.width / 2)));
+  bars(tile.getContext("2d"), Array.from({length: shown}, (_, i) => i / (shown - 1) * 1000), 0, 0, tile.width, tile.height);
+  for (let i = 0; i < count; i++) {
+    pen.drawImage(tile, Math.round(i % columns * wide + gap / 2), Math.round(top + Math.floor(i / columns) * tall + gap / 2));
   }
-  $("go").disabled = false;
-});
-const waiting = Array.from({length: 120}, () => Math.random() * 1000);
-for (const name in lanes) { lanes[name] = {heights: waiting, share: 0}; draw(name); }
-addEventListener("resize", () => Object.keys(lanes).forEach(draw));
+}
+
+async function* lines(kind) {
+  const answer = await fetch(`/api/race?kind=${kind}&seed=${Math.floor(Math.random() * 1e9)}`);
+  if (!answer.ok) throw new Error(answer.status);
+  const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let rest = "", part; !(part = await reader.read()).done;) {
+    const all = (rest + part.value).split("\n");
+    rest = all.pop();
+    yield* all;
+  }
+}
+
+function frameOf(words) {
+  const [micros, done, ...heights] = words.map(Number);
+  return {micros, done, heights};
+}
+
+for (const race of document.querySelectorAll(".race")) {
+  const {kind, once, again} = race.dataset;
+  const [onceLane, againLane] = race.querySelectorAll("canvas"), [onceCount, againCount] = race.querySelectorAll(".count");
+  const go = race.querySelector("button"), clock = race.querySelector(".clock"), verdict = race.querySelector(".verdict");
+  const start = confetti();
+  let state = {heights: start, laps: 0}, slow = null, queued = false;
+
+  function draw() {
+    queued = false;
+    if (slow) drawOne(slow.canvas, slow.heights);
+    drawOne(onceLane, state.heights);
+    if (!slow) state.laps ? drawWall(againLane, state.laps) : drawOne(againLane, state.first ?? start);
+  }
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+
+  async function run() {
+    go.disabled = true;
+    slow = null;
+    verdict.textContent = "";
+    onceCount.textContent = "";
+    againCount.textContent = "";
+    state = {heights: start, laps: 0};
+    let finished = false;
+    try {
+      for await (const line of lines(kind)) {
+        const [word, ...rest] = line.split(" ");
+        if (word === "frame") {
+          Object.assign(state, frameOf(rest));
+          state.first ??= state.heights;
+          clock.textContent = `${oneDecimal.format(state.micros / 1e6)} s`;
+        } else if (word === "laps") {
+          state.laps = Number(rest[0]);
+          if (state.laps) againCount.textContent = times(state.laps);
+        } else if (word === "end") finished = true;
+        redraw();
+      }
+      if (!finished) throw new Error("the race stopped");
+      onceCount.textContent = times(1);
+      verdict.textContent = `${names[once]} ha ordenado sus barras una vez. En el mismo tiempo, ${names[again]} lo ha hecho ${times(state.laps)}.`;
+      if (kind === "same") offerSlow();
+    } catch (error) {
+      console.error(error);
+      verdict.textContent = "La carrera se ha cortado, así que no cuenta. Vuelve a pulsar el botón.";
+    }
+    go.disabled = false;
+    go.textContent = "Otra carrera";
+  }
+
+  function offerSlow() {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "quiet";
+    button.textContent = "Ver a Rattle a cámara lenta";
+    button.onclick = () => playSlowly(button);
+    verdict.append(button);
+  }
+
+  /** One sort by Rattle, run now, and shown in six seconds. */
+  async function playSlowly(button) {
+    button.disabled = go.disabled = true;
+    try {
+      const frames = [];
+      let finished = false;
+      for await (const line of lines("slow")) {
+        const [word, ...rest] = line.split(" ");
+        if (word === "frame") frames.push(frameOf(rest));
+        if (word === "end") finished = true;
+      }
+      if (!finished) throw new Error("the sort stopped");
+      const total = frames.at(-1).micros, length = still.matches ? 0 : 6000, from = performance.now();
+      slow = {canvas: againLane, heights: frames[0].heights};
+      againCount.textContent = "Cámara lenta";
+      await new Promise(done => {
+        (function next(now) {
+          const at = length ? Math.min(1, (now - from) / length) * total : total;
+          slow.heights = frames.findLast(it => it.micros <= Math.max(0, at)).heights;
+          draw();
+          at < total ? requestAnimationFrame(next) : done();
+        })(from);
+      });
+      verdict.textContent = `Rattle ha tardado ${spell(total)}. Lo has visto ${whole.format(Math.round(6e6 / total))} veces más despacio.`;
+      if (still.matches) verdict.textContent = `Rattle ha tardado ${spell(total)}.`;
+    } catch (error) {
+      console.error(error);
+      verdict.textContent = "No se ha podido repetir la carrera. Vuelve a pulsar «Otra carrera».";
+    }
+    go.disabled = false;
+  }
+
+  go.addEventListener("click", run);
+  addEventListener("resize", redraw);
+  draw();
+}
 }
 </script>
 </body>

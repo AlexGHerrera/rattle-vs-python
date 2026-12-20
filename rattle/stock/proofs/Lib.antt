@@ -1,13 +1,14 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
+from Prim.Native.Nat use suc, zero
 from RattleGenerated.Prelude use
-    List, [], length, suc, zero, refl, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌∷◌
+    List, [], length, refl, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌∷◌
 from Rattle.core.specs.Lemmas.Auto use auto, with_elements
 from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
 from Rattle.stock.specs use Fits, limit, total, units_at
 from native.List use elements, get_elem?-eq-get_or, get_or, get_or-set-ne, get_or-set_same, lengths, set
-from std.Logic use absurd, inl, inr, ◌⊎◌
+from std.Logic use inl, inr, ◌⊎◌
 
 -- Writing one slot changes the total by just that slot's change.
 pub total-set : (stock : List ℕ) (slot new : ℕ) → slot < length stock

@@ -1,9 +1,14 @@
 -- What it means to have sorted the bars.
 
-from RattleGenerated.Prelude use List, ℕ, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use List, ℕ, ◌<◌, ◌≢◌, ◌≤◌
 from native.List use get_or
 pub from std.List use Perm
 
 -- Of any two bars before `end`, the one on the left is no taller.
 abbrev pub SortedBefore : List ℕ → ℕ → Type 0
 SortedBefore bars end = (i j : ℕ) → i < j → j < end → get_or bars i 0 ≤ get_or bars j 0
+
+-- The same while one bar, at `hole`, is still on its way: it may be shorter than those on its left.
+abbrev pub SortedBesides : List ℕ → (end hole : ℕ) → Type 0
+SortedBesides bars end hole =
+    (i j : ℕ) → i < j → j < end → j ≢ hole → get_or bars i 0 ≤ get_or bars j 0

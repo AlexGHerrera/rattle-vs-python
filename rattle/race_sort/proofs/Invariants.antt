@@ -1,10 +1,9 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from RattleGenerated.Prelude use length, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≢◌, ◌≤◌
+from RattleGenerated.Prelude use length, ◌+◌, ◌-◌, ◌≡◌, ◌≤◌
 from Rattle.race_sort.crate.given use insert-given, sort_some-given
-from Rattle.race_sort.specs use SortedBefore
-from native.List use get_or
+from Rattle.race_sort.specs use SortedBefore, SortedBesides
 from std.List use Perm
 
 -- While one bar moves left, all the others are in order, and so are it and those that it passed.
@@ -14,8 +13,7 @@ insert = record {
       (now.i ≤ now.end)
       × (length now.bars.old ≡ length now.args.bars.old)
       × Perm now.args.bars.old now.bars.old
-      × ((a b : ℕ) → a < b → b < now.end + 1 → b ≢ now.i
-          → get_or now.bars.old a 0 ≤ get_or now.bars.old b 0);
+      × SortedBesides now.bars.old (now.end + 1) now.i;
   loop-i-measure = λ now. now.i;
 }
 
